@@ -5,7 +5,7 @@ metadata:
   namespace: malicious
 spec:
   interval: 5m
-  url: https://github.com/jonathan-innis/flux2-kustomize-helm-example
+  url: https://github.com/AzureArcForKubernetes/flux2-kustomize-helm-example
   ref:
     branch: main
   

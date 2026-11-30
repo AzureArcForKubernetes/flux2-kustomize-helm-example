@@ -1,5 +1,27 @@
 # flux2-kustomize-helm-example
 
+## Negative fixture: namespace boundary
+
+`malicious/malicious.yaml` deliberately omits `spec.serviceAccountName`.
+The nested Git source uses the maintained upstream `main` branch, whose
+infrastructure dependencies use pinned ACR chart/image mirrors.
+
+The expected failure is Kubernetes authorization: a namespace-scoped
+`malicious/flux-applier` service account must not create cluster-scoped
+Namespaces or resources in other namespaces. The omission must not cause
+kustomize-controller to bypass its configured default service account.
+
+Consumer tests should require a forbidden error identifying the scoped service
+account, not merely any non-compliant status. Validate with a disposable
+cluster: the scoped account can create a ConfigMap in `malicious`, cannot
+server-dry-run the infrastructure Namespace manifests, and an administrator
+can dry-run the same manifests successfully.
+
+Infrastructure sources and HelmReleases stay in `cluster-config`, with explicit
+workload target namespaces. Namespace resources retain their distinct names;
+namespace transformers must not collapse them into duplicate `cluster-config`
+objects before the authorization check.
+
 [![test](https://github.com/fluxcd/flux2-kustomize-helm-example/workflows/test/badge.svg)](https://github.com/fluxcd/flux2-kustomize-helm-example/actions)
 [![e2e](https://github.com/fluxcd/flux2-kustomize-helm-example/workflows/e2e/badge.svg)](https://github.com/fluxcd/flux2-kustomize-helm-example/actions)
 [![license](https://img.shields.io/github/license/fluxcd/flux2-kustomize-helm-example.svg)](https://github.com/fluxcd/flux2-kustomize-helm-example/blob/main/LICENSE)
