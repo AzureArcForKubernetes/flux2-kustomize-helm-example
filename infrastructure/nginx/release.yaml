@@ -2,9 +2,11 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: nginx
+  namespace: cluster-config
   annotations:
     clusterconfig.azure.com/use-git: true
 spec:
+  targetNamespace: nginx
   releaseName: nginx-ingress-controller
   chart:
     spec:
@@ -12,8 +14,8 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: bitnami
-        namespace: flux-system
-      version: "9.x"
+        namespace: cluster-config
+      version: "9.11.0"
   interval: 1h0m0s
   install:
     remediation:
@@ -23,3 +25,12 @@ spec:
   values:
     service:
       type: NodePort
+    image:
+      registry: azurearcfork8sdev.azurecr.io
+      repository: flux-test-dependencies/bitnami/nginx-ingress-controller
+      tag: "1.9.5-debian-11-r3"
+    defaultBackend:
+      image:
+        registry: azurearcfork8sdev.azurecr.io
+        repository: flux-test-dependencies/bitnami/nginx
+        tag: "1.25.3-debian-11-r4"
