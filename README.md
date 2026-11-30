@@ -1,5 +1,21 @@
 # flux2-kustomize-helm-example
 
+## Negative fixture: syntax error
+
+This branch deliberately contains malformed `metadata.name` indentation in
+`infrastructure/nginx/release.yaml` and `infrastructure/redis/release.yaml`.
+Do not repair those two defects: consumers use them to test YAML build-error
+reporting.
+
+The other Flux manifests use stable APIs and pinned ACR chart/image mirrors.
+The expected failure of `kubectl kustomize infrastructure` is a YAML parsing
+error, not an unavailable chart, image, Git source, or obsolete API version.
+As a positive control, correcting only the two malformed name indentations in
+a disposable copy must make the infrastructure build succeed.
+Consumer tests should assert that parsing error rather than accepting any
+non-compliant status. The general-purpose manifest-validation workflow is
+expected to reject the deliberately malformed files on this branch.
+
 [![test](https://github.com/fluxcd/flux2-kustomize-helm-example/workflows/test/badge.svg)](https://github.com/fluxcd/flux2-kustomize-helm-example/actions)
 [![e2e](https://github.com/fluxcd/flux2-kustomize-helm-example/workflows/e2e/badge.svg)](https://github.com/fluxcd/flux2-kustomize-helm-example/actions)
 [![license](https://img.shields.io/github/license/fluxcd/flux2-kustomize-helm-example.svg)](https://github.com/fluxcd/flux2-kustomize-helm-example/blob/main/LICENSE)
